@@ -702,6 +702,10 @@ struct llm_build_step35_iswa : public llm_graph_context {
     llm_build_step35_iswa(const llama_model & model, const llm_graph_params & params);
 };
 
+struct llm_build_talkie : public llm_graph_context {
+    llm_build_talkie(const llama_model & model, const llm_graph_params & params);
+};
+
 template <bool is_enc>
 struct llm_build_t5 : public llm_graph_context {
     llm_build_t5(const llama_model & model, const llm_graph_params & params);

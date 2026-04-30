@@ -137,6 +137,7 @@ enum llm_arch {
     LLM_ARCH_LLAMA_EMBED,
     LLM_ARCH_MAINCODER,
     LLM_ARCH_KIMI_LINEAR,
+    LLM_ARCH_TALKIE,
     LLM_ARCH_UNKNOWN,
 };
 
@@ -402,6 +403,11 @@ enum llm_tensor {
     LLM_TENSOR_ATTN_K_NORM,
     LLM_TENSOR_LAYER_OUT_NORM,
     LLM_TENSOR_LAYER_OUT_SCALE,
+    LLM_TENSOR_OUTPUT_GAIN,          // talkie
+    LLM_TENSOR_ATTN_Q_GAIN,          // talkie
+    LLM_TENSOR_ATTN_OUT_GAIN,        // talkie
+    LLM_TENSOR_FFN_OUT_GAIN,         // talkie
+    LLM_TENSOR_TOKEN_EMBD_SKIP_GAIN, // talkie
     LLM_TENSOR_POST_ATTN_NORM,
     LLM_TENSOR_POST_MLP_NORM,
     LLM_TENSOR_PER_LAYER_TOKEN_EMBD, // gemma3n

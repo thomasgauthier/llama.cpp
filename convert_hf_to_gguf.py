@@ -1340,6 +1340,9 @@ class TextModel(ModelBase):
         if chkhsh == "0fe1cf6eda062318a1af7270f3331a85c539a01778ff948e24388e949c5282f4":
             # ref: https://huggingface.co/evilfreelancer/ruGPT3XL
             res = "gpt-2"
+        if chkhsh == "f728162c1315c26e40249849799b4ba3fe584c32084b4795b03eb295e63cb5af":
+            # ref: https://huggingface.co/lewtun/talkie-1930-13b-it-hf
+            res = "gpt-4o"
         if chkhsh == "0ef9807a4087ebef797fc749390439009c3b9eda9ad1a097abbe738f486c01e5":
             # ref: https://huggingface.co/meta-llama/Meta-Llama-3-8B
             res = "llama-bpe"
@@ -2998,6 +3001,43 @@ class LlamaModel(TextModel):
             experts = [k for d in self._experts for k in d.keys()]
             if len(experts) > 0:
                 raise ValueError(f"Unprocessed experts: {experts}")
+
+
+@ModelBase.register("TalkieForCausalLM")
+class TalkieModel(TextModel):
+    model_arch = gguf.MODEL_ARCH.TALKIE
+
+    def set_vocab(self):
+        self._set_vocab_gpt2()
+
+    def set_gguf_parameters(self):
+        super().set_gguf_parameters()
+        hparams = self.hparams
+
+        self.gguf_writer.add_vocab_size(hparams["vocab_size"])
+        self.gguf_writer.add_rope_dimension_count(hparams["head_dim"])
+
+    def modify_tensors(self, data_torch: Tensor, name: str, bid: int | None) -> Iterable[tuple[str, Tensor]]:
+        if name == "lm_head":
+            yield self.format_tensor_name(gguf.MODEL_TENSOR.OUTPUT), data_torch
+            return
+        if name == "lm_head_gain.w_g":
+            yield self.format_tensor_name(gguf.MODEL_TENSOR.OUTPUT_GAIN), data_torch
+            return
+        if name.endswith(".attn.head_gain.head_g"):
+            yield self.format_tensor_name(gguf.MODEL_TENSOR.ATTN_Q_GAIN, bid), data_torch
+            return
+        if name.endswith(".attn_gain.a_g"):
+            yield self.format_tensor_name(gguf.MODEL_TENSOR.ATTN_OUT_GAIN, bid), data_torch
+            return
+        if name.endswith(".mlp_gain.a_g"):
+            yield self.format_tensor_name(gguf.MODEL_TENSOR.FFN_OUT_GAIN, bid), data_torch
+            return
+        if name.endswith(".embed_skip.a_g"):
+            yield self.format_tensor_name(gguf.MODEL_TENSOR.TOKEN_EMBD_SKIP_GAIN, bid), data_torch
+            return
+
+        yield from super().modify_tensors(data_torch, name, bid)
 
 
 @ModelBase.register("ArceeForCausalLM")
